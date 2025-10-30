@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>温馨小提示 - 无限量随机弹窗</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+        
+        .tip-window {
+            position: fixed;
+            width: 75%;
+            max-width: 280px;
+            padding: 18px 15px;
+            border-radius: 18px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1000;
+            animation: tipAppear 0.5s ease-out forwards, tipFloat 3s ease-in-out 0.5s forwards;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+            word-break: break-word;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        @keyframes tipAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        @keyframes tipFloat {
+            0% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+            100% {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+        }
+        
+        .color-0 { background-color: #FFB6C1; color: #333; }
+        .color-1 { background-color: #87CEEB; color: #333; }
+        .color-2 { background-color: #90EE90; color: #333; }
+        .color-3 { background-color: #E6E6FA; color: #333; }
+        .color-4 { background-color: #FFFFE0; color: #333; }
+        .color-5 { background-color: #DDA0DD; color: #333; }
+        .color-6 { background-color: #FF7F50; color: white; }
+        .color-7 { background-color: #FFE4C4; color: #333; }
+        .color-8 { background-color: #7FFFD4; color: #333; }
+        .color-9 { background-color: #FFE4E1; color: #333; }
+        .color-10 { background-color: #F0FFF0; color: #333; }
+        .color-11 { background-color: #FFF0F5; color: #333; }
+        .color-12 { background-color: #FDF5E6; color: #333; }
+        
+        .title {
+            position: fixed;
+            top: calc(20px + env(safe-area-inset-top));
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 100;
+            pointer-events: none;
+        }
+        
+        .subtitle {
+            position: fixed;
+            top: calc(60px + env(safe-area-inset-top));
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 16px;
+            opacity: 0.8;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            z-index: 100;
+            pointer-events: none;
+        }
+        
+        .safe-area-top {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: env(safe-area-inset-top);
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            z-index: 99;
+        }
+        
+        .deploy-info {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 14px;
+            opacity: 0.7;
+            z-index: 100;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="safe-area-top"></div>
+    <div class="title">温馨小提示</div>
+    <div class="subtitle">无限量随机弹窗</div>
+    <div class="deploy-info">已部署到 Netlify</div>
+
+    <script>
+        const tips = [
+            '多喝水哦', '保持微笑呀', '每天都要元气满满', '记得多吃水果', 
+            '保持好心情', '好好爱自己', '我想你了', '梦想成真', 
+            '期待下一次见面', '金榜题名', '早点休息', '愿所有的烦恼都消失', 
+            '别熬夜', '今天过得开心嘛', '天冷了，多穿衣服',
+            '记得按时吃饭', '记得给家人打电话', '今天也要加油哦', '你真的很棒',
+            '相信自己', '一切都会好起来的', '放轻松，别太累', '记得微笑面对生活',
+            '你是独一无二的', '今天也要开心呀', '好好照顾自己', '保持积极心态',
+            '困难都是暂时的', '坚持就是胜利', '未来可期', '你很优秀',
+            '记得感恩', '珍惜当下', '你是最棒的', '阳光总在风雨后',
+            '每天进步一点点', '爱笑的人运气不会差', '健康最重要', '快乐很简单'
+        ];
+        
+        const bgColors = [
+            '#FFB6C1', '#87CEEB', '#90EE90', '#E6E6FA', 
+            '#FFFFE0', '#DDA0DD', '#FF7F50', '#FFE4C4', 
+            '#7FFFD4', '#FFE4E1', '#F0FFF0', '#FFF0F5', '#FDF5E6'
+        ];
+        
+        // 创建弹窗函数
+        function createTipWindow() {
+            const tip = tips[Math.floor(Math.random() * tips.length)];
+            const colorIndex = Math.floor(Math.random() * bgColors.length);
+            
+            const tipWindow = document.createElement('div');
+            tipWindow.className = 'tip-window';
+            tipWindow.textContent = tip;
+            tipWindow.classList.add('color-' + colorIndex);
+            
+            // 随机位置（考虑安全区域）
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            const safeAreaTop = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sat') || '0');
+            const safeAreaBottom = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sab') || '0');
+            
+            const x = Math.random() * (screenWidth - 240);
+            const y = safeAreaTop + 80 + Math.random() * (screenHeight - safeAreaTop - safeAreaBottom - 200);
+            
+            tipWindow.style.left = x + 'px';
+            tipWindow.style.top = y + 'px';
+            
+            document.body.appendChild(tipWindow);
+            
+            // 10秒后移除弹窗（与动画同步）
+            setTimeout(() => {
+                if (tipWindow.parentNode) {
+                    tipWindow.parentNode.removeChild(tipWindow);
+                }
+            }, 10000);
+        }
+        
+        // 开始无限弹窗
+        function startInfiniteTips() {
+            // 立即显示一个提示
+            createTipWindow();
+            
+            // 然后按设定速度无限显示新提示
+            // 使用随机间隔，使弹窗更自然
+            const baseInterval = 25; // 基础间隔
+            const randomFactor = 50; // 随机变化范围
+            
+            setInterval(() => {
+                createTipWindow();
+            }, baseInterval + Math.random() * randomFactor);
+        }
+        
+        // 防止页面在微信中缩放
+        document.addEventListener('touchstart', function(event) {
+            if (event.touches.length > 1) {
+                event.preventDefault();
+            }
+        }, { passive: false });
+        
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            const now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, { passive: false });
+        
+        // 阻止双击缩放
+        document.addEventListener('gesturestart', function(event) {
+            event.preventDefault();
+        });
+        
+        document.addEventListener('gesturechange', function(event) {
+            event.preventDefault();
+        });
+        
+        document.addEventListener('gestureend', function(event) {
+            event.preventDefault();
+        });
+        
+        // 设置CSS变量以获取安全区域值
+        function setSafeAreaVariables() {
+            const safeAreaTop = getComputedStyle(document.documentElement).getPropertyValue('--sat');
+            const safeAreaBottom = getComputedStyle(document.documentElement).getPropertyValue('--sab');
+            
+            if (!safeAreaTop) {
+                document.documentElement.style.setProperty('--sat', 'env(safe-area-inset-top)');
+                document.documentElement.style.setProperty('--sab', 'env(safe-area-inset-bottom)');
+            }
+        }
+        
+        // 页面加载时开始无限弹窗
+        window.onload = function() {
+            setSafeAreaVariables();
+            startInfiniteTips();
+        };
+        
+        // 处理横竖屏切换
+        window.addEventListener('orientationchange', function() {
+            setTimeout(function() {
+                setSafeAreaVariables();
+            }, 300);
+        });
+    </script>
+</body>
+</html>
